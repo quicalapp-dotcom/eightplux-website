@@ -5,6 +5,7 @@ import { useCurrencyStore } from "@/stores/currencyStore";
 import { useCartStore } from "@/stores/cartStore";
 import { collection, doc, setDoc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
+import { refreshCartPrices, PricesChangedError } from "@/lib/firebase/cartPricing";
 
 interface PaystackButtonProps {
   email: string;
@@ -104,6 +105,13 @@ export default function PaystackButton({ email, amount, orderId, userId, formDat
     setLoading(true);
 
     try {
+      // Re-check live prices first: if a sale ended, update the bag and let the customer review.
+      if (await refreshCartPrices()) {
+        alert(new PricesChangedError().message);
+        setLoading(false);
+        return;
+      }
+
       // First, create the order in Firestore
       const ref = 'PAYSTACK-' + Date.now();
       const { firestoreOrderId, orderData } = await finalizeOrder(ref, 'pending');

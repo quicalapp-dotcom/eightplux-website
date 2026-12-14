@@ -8,10 +8,11 @@ import { Heart } from 'lucide-react';
 import { useCartStore } from '@/stores/cartStore';
 import { useWishlistStore } from '@/stores/wishlistStore';
 import { useAuth } from '@/contexts/AuthContext';
-import { useCurrencyStore } from '@/stores/currencyStore';
 import { getProductBySlug, getProducts } from '@/lib/firebase/products';
 import { addNotifyMeRequest } from '@/lib/firebase/notifyMe';
 import { Product, ProductColor } from '@/types';
+import { ProductPrice } from '@/components/products/Price';
+import { getEffectivePrice } from '@/lib/pricing';
 import WorldSection from '@/components/home/WorldSection';
 import NewsletterSection from '@/components/home/NewsletterSection';
 
@@ -20,7 +21,6 @@ export default function ProductDetailPage() {
     const router = useRouter();
     // Decode the slug to handle any URL-encoded characters
     const slug = params.slug ? decodeURIComponent(params.slug as string) : '';
-    const { formatPrice } = useCurrencyStore();
     const [product, setProduct] = useState<Product | null>(null);
     const [loading, setLoading] = useState(true);
     const [selectedColor, setSelectedColor] = useState<ProductColor | null>(null);
@@ -167,7 +167,7 @@ export default function ProductDetailPage() {
         const newItem = {
             productId: product.id,
             name: product.name,
-            price: product.price,
+            price: getEffectivePrice(product),
             image: product.images[0],
             size: selectedSize,
             color: selectedColor?.name || '',
@@ -419,9 +419,15 @@ export default function ProductDetailPage() {
                                     Coming Soon
                                 </div>
                             )}
-                            <p className="text-2xl font-bold tracking-widest">
-                                {formatPrice(product.price)}
-                            </p>
+                            <ProductPrice
+                                product={product}
+                                className="flex flex-wrap items-center gap-x-4 gap-y-3 text-2xl font-bold tracking-widest"
+                                saleClassName="text-[#C72f32]"
+                                originalClassName="text-lg line-through text-gray-400"
+                                showPercent
+                                showCountdown
+                                countdownClassName="basis-full inline-block bg-black text-white px-4 py-2 text-[10px] uppercase tracking-[0.2em]"
+                            />
                         </div>
 
                         {/* Description & Summary Grid */}
@@ -564,7 +570,7 @@ export default function ProductDetailPage() {
                                     </div>
                                     <div className="space-y-2 uppercase tracking-widest text-[10px] font-bold px-2">
                                         <h3 className="leading-tight text-gray-500 group-hover:text-black transition-colors">{item.name}</h3>
-                                        <p>{formatPrice(item.price)}</p>
+                                        <ProductPrice product={item} />
                                     </div>
                                 </Link>
                             ))}

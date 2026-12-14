@@ -8,10 +8,9 @@ import { SlidersHorizontal } from 'lucide-react';
 import { Product, SubCollection, Collection } from '@/types';
 import { getSubCollectionBySlug, getProductsBySubCollection, getSubCollectionsByCollection } from '@/lib/firebase/subCollections';
 import { getCollectionBySlug, getCollectionById } from '@/lib/firebase/collections';
-import { useCurrencyStore } from '@/stores/currencyStore';
+import { ProductPrice, SaleBadge } from '@/components/products/Price';
 
 export default function CollectionPage() {
-    const { formatPrice } = useCurrencyStore();
     const params = useParams();
     const router = useRouter();
     const [subCollection, setSubCollection] = useState<SubCollection | null>(null);
@@ -161,24 +160,16 @@ export default function CollectionPage() {
                                             New
                                         </div>
                                     )}
-                                    {product.isSale && (
-                                        <div className="absolute top-4 right-4 bg-[#C72f32] text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
-                                            Sale
-                                        </div>
-                                    )}
+                                    <SaleBadge product={product} className="absolute top-4 right-4 bg-[#C72f32] text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest" />
                                 </div>
                                 <div className="space-y-2">
                                     <h3 className="text-sm font-bold uppercase tracking-widest">{product.name}</h3>
-                                    <div className="flex gap-2 text-sm">
-                                        <span className={product.isSale ? 'text-[#C72f32]' : ''}>
-                                            {formatPrice(product.price)}
-                                        </span>
-                                        {product.isSale && product.compareAtPrice && (
-                                            <span className="text-gray-400 line-through">
-                                                {formatPrice(product.compareAtPrice)}
-                                            </span>
-                                        )}
-                                    </div>
+                                    <ProductPrice
+                                        product={product}
+                                        className="flex flex-wrap items-baseline gap-2 text-sm"
+                                        originalClassName="text-gray-400 line-through"
+                                        showCountdown
+                                    />
                                     {product.colors.length > 1 && (
                                         <div className="flex gap-1">
                                             {product.colors.slice(0, 4).map((color, i) => (

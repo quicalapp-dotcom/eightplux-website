@@ -6,7 +6,7 @@ import { Plus, Search, Filter, MoreHorizontal, Edit, Trash2, CheckCircle } from 
 import { subscribeToProducts, updateProduct, deleteProduct } from '@/lib/firebase/products';
 import { subscribeToSubCollections } from '@/lib/firebase/subCollections';
 import { Product, SubCollection } from '@/types';
-import { useCurrencyStore } from '@/stores/currencyStore';
+import { ProductPrice } from '@/components/products/Price';
 
 export default function ProductsPage() {
     const [products, setProducts] = useState<Product[]>([]);
@@ -157,7 +157,13 @@ export default function ProductsPage() {
                                         </span>
                                     </td>
                                     <td className="px-3 sm:px-6 py-3 sm:py-4 font-bold text-black">
-                                        {useCurrencyStore.getState().formatPrice(product.price)}
+                                        <ProductPrice
+                                            product={product}
+                                            saleClassName="text-red-600"
+                                            originalClassName="line-through text-gray-400 font-normal text-xs"
+                                            showCountdown
+                                            countdownClassName="basis-full text-[10px] font-normal text-red-600"
+                                        />
                                     </td>
                                     <td className="px-3 sm:px-6 py-3 sm:py-4">
                                         <span className={`px-2 py-1 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-widest ${

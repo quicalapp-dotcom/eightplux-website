@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import admin from "firebase-admin";
 import { getApps, initializeApp, cert } from "firebase-admin/app";
+import { verifyOrderPricing, cancelMispricedOrder } from "@/lib/server/orderPricing";
 
 // Initialize Firebase Admin if not already initialized
 if (!getApps().length) {
@@ -93,6 +94,14 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       }
       orderAmount = orderData.total;
+    }
+
+    // Re-price from live product data: blocks expired sale prices and tampered totals.
+    const pricing = await verifyOrderPricing(admin.firestore(), orderData);
+    if (!pricing.ok) {
+      console.warn('Order failed price verification:', { orderId, total: orderData.total, expected: pricing.expectedTotal, reason: pricing.reason });
+      await cancelMispricedOrder(admin.firestore(), orderRef, orderData, pricing.reason);
+      return NextResponse.json({ error: pricing.reason }, { status: 409 });
     }
 
     // Amount is always in USD, convert to NGN for Paystack

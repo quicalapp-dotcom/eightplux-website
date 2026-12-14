@@ -19,6 +19,7 @@ import {
     Zap,
     X,
     Home,
+    Tag,
     Image as ImageIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -33,6 +34,7 @@ const adminLinks = [
     { name: 'Collections', href: '/admin/collections', icon: Layers, category: 'core' },
     { name: 'Sub-Collections', href: '/admin/sub-collections', icon: Layers, category: 'core' },
     { name: 'Customers', href: '/admin/customers', icon: Users, category: 'core' },
+    { name: 'Festive Sale', href: '/admin/sales', icon: Tag, category: 'core' },
 
     // Homepage & Content Management
     { name: 'Homepage Sections', href: '/admin/homepage-sections', icon: Home, category: 'content' },

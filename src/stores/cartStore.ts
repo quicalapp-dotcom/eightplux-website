@@ -12,6 +12,8 @@ interface CartState {
     removeItem: (productId: string, size: string, color: string) => void;
     updateQuantity: (productId: string, size: string, color: string, quantity: number) => void;
     clearCart: () => void;
+    /** Apply live prices (productId -> price). Returns true if any line changed. */
+    syncPrices: (prices: Record<string, number>) => boolean;
     openCart: () => void;
     closeCart: () => void;
     toggleCart: () => void;
@@ -81,6 +83,20 @@ export const useCartStore = create<CartState>()(
             },
 
             clearCart: () => set({ items: [] }),
+
+            syncPrices: (prices) => {
+                let changed = false;
+                const items = get().items.map((i) => {
+                    const live = prices[i.productId];
+                    if (typeof live === 'number' && Math.abs(live - i.price) > 0.001) {
+                        changed = true;
+                        return { ...i, price: live };
+                    }
+                    return i;
+                });
+                if (changed) set({ items });
+                return changed;
+            },
 
             openCart: () => set({ isOpen: true }),
             closeCart: () => set({ isOpen: false }),

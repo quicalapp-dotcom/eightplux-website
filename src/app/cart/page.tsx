@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Minus, Plus, X, ChevronRight } from 'lucide-react';
 import { useCartStore } from '@/stores/cartStore';
 import { useCurrencyStore } from '@/stores/currencyStore';
+import { useCartPriceSync } from '@/hooks/useCartPriceSync';
 import WorldSection from '@/components/home/WorldSection';
 import NewsletterSection from '@/components/home/NewsletterSection';
 
@@ -13,6 +14,7 @@ export default function CartPage() {
     const { items, updateQuantity, removeItem, getSubtotal } = useCartStore();
     const { formatPrice } = useCurrencyStore();
     const [mounted, setMounted] = useState(false);
+    const { pricesChanged, dismiss: dismissPriceNotice } = useCartPriceSync();
 
     useEffect(() => {
         setMounted(true);
@@ -57,6 +59,12 @@ export default function CartPage() {
             </div>
 
             <h1 className="text-2xl md:text-3xl font-bold uppercase tracking-[0.5em] text-center mb-16 md:mb-32 mt-4 text-black">Order Summary</h1>
+            {pricesChanged && (
+                <div role="status" className="mb-8 border border-[#C72f32] bg-red-50 text-[#C72f32] px-4 py-3 text-[10px] uppercase tracking-widest font-bold flex justify-between items-center gap-4">
+                    <span>Some prices in your bag have been updated because a sale ended.</span>
+                    <button type="button" onClick={dismissPriceNotice} aria-label="Dismiss" className="shrink-0">✕</button>
+                </div>
+            )}
 
             {/* Desktop View (md and up) */}
             <div className="hidden md:block overflow-x-auto">

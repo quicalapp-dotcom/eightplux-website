@@ -7,7 +7,7 @@ import { Heart } from 'lucide-react';
 import { Product } from '@/types';
 import { useWishlistStore } from '@/stores/wishlistStore';
 import { useAuth } from '@/contexts/AuthContext';
-import { useCurrencyStore } from '@/stores/currencyStore';
+import { ProductPrice, SaleBadge } from './Price';
 
 interface ProductCardProps {
     product: Product;
@@ -18,7 +18,6 @@ export default function ProductCard({ product, showQuickAdd = true }: ProductCar
     const [isHovered, setIsHovered] = useState(false);
     const { user } = useAuth();
     const { isInWishlist, addItem, removeItem } = useWishlistStore();
-    const { formatPrice } = useCurrencyStore();
     const isWishlisted = isInWishlist(product.id);
 
     const handleWishlistToggle = (e: React.MouseEvent) => {
@@ -57,11 +56,7 @@ export default function ProductCard({ product, showQuickAdd = true }: ProductCar
                             Best Seller
                         </div>
                     )}
-                    {product.isSale && product.compareAtPrice && (
-                        <div className="absolute top-2 left-2 z-10 bg-red-700 text-white px-2 py-1 text-[10px] uppercase font-bold tracking-wider">
-                            Sale
-                        </div>
-                    )}
+                    <SaleBadge product={product} className="absolute top-2 left-2 z-10 bg-red-700 text-white px-2 py-1 text-[10px] uppercase font-bold tracking-wider" />
 
                     {/* Images */}
                     <Image
@@ -112,16 +107,15 @@ export default function ProductCard({ product, showQuickAdd = true }: ProductCar
                     </p>
                 </div>
                 <div className="text-right">
-                    {product.isSale && product.compareAtPrice ? (
-                        <>
-                            <span className="font-display text-sm text-red-700">{formatPrice(product.price)}</span>
-                            <span className="font-display text-xs line-through text-gray-400 block">
-                                {formatPrice(product.compareAtPrice)}
-                            </span>
-                        </>
-                    ) : (
-                        <span className="font-display text-sm">{formatPrice(product.price)}</span>
-                    )}
+                    <ProductPrice
+                        product={product}
+                        className="flex flex-col items-end"
+                        regularClassName="font-display text-sm"
+                        saleClassName="font-display text-sm text-red-700"
+                        originalClassName="font-display text-xs line-through text-gray-400"
+                        showCountdown
+                        countdownClassName="text-[10px] uppercase tracking-wider text-red-700"
+                    />
                 </div>
             </div>
 

@@ -11,6 +11,8 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useCartStore } from '@/stores/cartStore';
 import { useCurrencyStore } from '@/stores/currencyStore';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCartPriceSync } from '@/hooks/useCartPriceSync';
+import { refreshCartPrices, PricesChangedError } from '@/lib/firebase/cartPricing';
 
 // Modular Components
 import CheckoutHeader from '@/components/checkout/CheckoutHeader';
@@ -33,6 +35,7 @@ export default function CheckoutPage() {
     const [loginLoading, setLoginLoading] = useState(false);
     const [authError, setAuthError] = useState('');
     const [mounted, setMounted] = useState(false);
+    const { pricesChanged, dismiss: dismissPriceNotice } = useCartPriceSync();
     const [discountData, setDiscountData] = useState<{
         discountAmount: number;
         finalTotal: number;
@@ -103,7 +106,8 @@ export default function CheckoutPage() {
      // Totals
      const subtotal = getSubtotal();
      const shippingCostUSD = formData.country === 'Nigeria' ? 0 : shippingSettings.standard;
-     const totalWithDiscount = discountData ? discountData.finalTotal : subtotal + shippingCostUSD;
+     // Computed from the live subtotal so a repriced cart (sale ended) is reflected immediately.
+     const totalWithDiscount = Math.max(0, subtotal + shippingCostUSD - (discountData?.discountAmount || 0));
 
     // Handlers
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -141,6 +145,9 @@ export default function CheckoutPage() {
     };
 
     const finalizeOrder = async (reference: string, paymentStatus: 'paid' | 'pending', nowPaymentsOrderId?: string) => {
+        // Never create an order with stale prices (e.g. the sale ended while the bag was open).
+        if (await refreshCartPrices()) throw new PricesChangedError();
+
         const orderRef = doc(collection(db, 'orders'));
         const orderData = {
             id: orderRef.id,
@@ -230,7 +237,7 @@ export default function CheckoutPage() {
             router.push(`/checkout/success?orderId=${orderId}`);
         } catch (err) {
             console.error('Crypto confirm error:', err);
-            alert('Order creation failed. Please contact support.');
+            alert(err instanceof PricesChangedError ? err.message : 'Order creation failed. Please contact support.');
         } finally {
             setLoading(false);
         }
@@ -298,6 +305,12 @@ export default function CheckoutPage() {
                 {/* Left Section - Process Steps */}
                 <div className="flex-1 px-6 py-10 lg:px-20 lg:py-20 border-r border-gray-100">
                     <div className="max-w-xl mx-auto lg:mx-0 lg:ml-auto">
+{pricesChanged && (
+                <div role="status" className="mb-8 border border-[#C72f32] bg-red-50 text-[#C72f32] px-4 py-3 text-[10px] uppercase tracking-widest font-bold flex justify-between items-center gap-4">
+                    <span>Some prices in your bag have been updated because a sale ended.</span>
+                    <button type="button" onClick={dismissPriceNotice} aria-label="Dismiss" className="shrink-0">✕</button>
+                </div>
+                        )}
                         <CheckoutHeader 
                             currentStep={currentStep} 
                             steps={steps} 
