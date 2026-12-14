@@ -9,12 +9,12 @@ import { Product, SubCollection, Collection } from '@/types';
 import { subscribeToProducts } from '@/lib/firebase/products';
 import { subscribeToSubCollections } from '@/lib/firebase/subCollections';
 import { subscribeToCollections } from '@/lib/firebase/collections';
-import { useCurrencyStore } from '@/stores/currencyStore';
+import { ProductPrice, SaleBadge } from '@/components/products/Price';
+import { getPriceInfo, getEffectivePrice } from '@/lib/pricing';
 import WorldSection from '@/components/home/WorldSection';
 import NewsletterSection from '@/components/home/NewsletterSection';
 
 export function ShopContent() {
-    const { formatPrice } = useCurrencyStore();
     const searchParams = useSearchParams();
     const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
     const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
@@ -101,7 +101,7 @@ export function ShopContent() {
         }
 
         // Price filter
-        if (product.price > priceRange) {
+        if (getEffectivePrice(product) > priceRange) {
             return false;
         }
 
@@ -166,12 +166,8 @@ export function ShopContent() {
                                                 fill
                                                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                                             />
-                                            {product.isSale && (
-                                                <div className="absolute top-4 left-4 z-10 bg-[#C72f32] text-white px-3 py-1 text-[10px] uppercase font-bold tracking-widest">
-                                                    Sale
-                                                </div>
-                                            )}
-                                            {product.inventory <= 0 && !product.isSale && (
+                                            <SaleBadge product={product} className="absolute top-4 left-4 z-10 bg-[#C72f32] text-white px-3 py-1 text-[10px] uppercase font-bold tracking-widest" />
+                                            {product.inventory <= 0 && !getPriceInfo(product).onSale && (
                                                 <div className="absolute top-4 left-4 z-10 bg-gray-400 text-white px-3 py-1 text-[10px] uppercase font-bold tracking-widest">
                                                     Sold Out
                                                 </div>
@@ -190,14 +186,11 @@ export function ShopContent() {
                                             {product.name}
                                         </h3>
                                         <div className="flex gap-2 text-gray-500">
-                                            {product.isSale && product.compareAtPrice ? (
-                                                <>
-                                                    <span className="text-[#C72f32] underline decoration-1 underline-offset-4">{formatPrice(product.price)}</span>
-                                                    <span className="line-through opacity-50">{formatPrice(product.compareAtPrice)}</span>
-                                                </>
-                                            ) : (
-                                                <span>{formatPrice(product.price)}</span>
-                                            )}
+                                            <ProductPrice
+                                                product={product}
+                                                saleClassName="text-[#C72f32] underline decoration-1 underline-offset-4"
+                                                showCountdown
+                                            />
                                         </div>
                                     </div>
                                 </div>

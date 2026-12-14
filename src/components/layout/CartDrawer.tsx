@@ -6,11 +6,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useCartStore } from '@/stores/cartStore';
 import { useCurrencyStore } from '@/stores/currencyStore';
+import { useCartPriceSync } from '@/hooks/useCartPriceSync';
 
 export default function CartDrawer() {
     const { items, isOpen, closeCart, updateQuantity, removeItem, getSubtotal } = useCartStore();
     const { formatPrice } = useCurrencyStore();
     const subtotal = getSubtotal();
+    useCartPriceSync(isOpen);
 
     return (
         <AnimatePresence>

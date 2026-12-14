@@ -8,6 +8,7 @@ import { getProductById, updateProduct } from '@/lib/firebase/products';
 import { uploadAdminImage } from '@/lib/firebase/storage';
 import { subscribeToSubCollections } from '@/lib/firebase/subCollections';
 import { Product, SubCollection } from '@/types';
+import ProductSaleEditor, { SaleFormState, buildSale, saleFormFromProduct } from '@/components/admin/ProductSaleEditor';
 
 export default function EditProductPage() {
     const router = useRouter();
@@ -18,6 +19,7 @@ export default function EditProductPage() {
     const [newImages, setNewImages] = useState<File[]>([]);
     const [existingImages, setExistingImages] = useState<string[]>([]);
     const [subCollections, setSubCollections] = useState<SubCollection[]>([]);
+    const [saleForm, setSaleForm] = useState<SaleFormState>(saleFormFromProduct(null));
 
     useEffect(() => {
         const fetchProduct = async () => {
@@ -25,6 +27,7 @@ export default function EditProductPage() {
             if (data) {
                 setProduct(data);
                 setExistingImages(data.images || []);
+                setSaleForm(saleFormFromProduct(data.sale));
             }
             setLoading(false);
         };
@@ -57,6 +60,12 @@ export default function EditProductPage() {
         e.preventDefault();
         if (!product) return;
 
+        const saleResult = buildSale(saleForm, parseFloat(product.price as any));
+        if ('error' in saleResult) {
+            alert(saleResult.error);
+            return;
+        }
+
         setSaving(true);
         try {
             // 1. Upload new images if any
@@ -79,6 +88,7 @@ export default function EditProductPage() {
                 sizeFit: product.sizeFit,
                 isComingSoon: product.isComingSoon,
                 subCollectionId: product.subCollectionId,
+                sale: saleResult.sale,
                 // Handle colors similarly if needed
             };
 
@@ -221,6 +231,12 @@ export default function EditProductPage() {
                           <input type="number" value={product.inventory} onChange={(e) => setProduct({ ...product, inventory: parseInt(e.target.value) })} className="w-full p-2 bg-gray-50 border border-gray-200 rounded-md text-black" />
                       </div>
                   </div>
+
+                  <ProductSaleEditor
+                      form={saleForm}
+                      onChange={setSaleForm}
+                      regularPrice={Number(product.price) || 0}
+                  />
 
                   {/* Product Status */}
                   <div className="bg-white p-6 rounded-lg border border-gray-200 space-y-4 text-black">

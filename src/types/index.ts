@@ -27,8 +27,39 @@ export interface Product {
     isSale?: boolean;
     isComingSoon?: boolean;
     inventory: number;
+    /** Time-limited discount. The regular `price` is never overwritten. */
+    sale?: ProductSale | null;
     createdAt: Date;
     updatedAt: Date;
+}
+
+/** Firestore Timestamp (client or admin SDK), Date, or epoch millis. */
+export type TimestampLike =
+    | Date
+    | number
+    | { toMillis: () => number }
+    | { seconds: number; nanoseconds?: number };
+
+export interface ProductSale {
+    /** Discounted price, same currency as `Product.price` (USD). */
+    price: number;
+    /** Optional scheduled start; sale is live immediately when absent. */
+    startsAt?: TimestampLike | null;
+    /** Sale ends (and the price reverts) at this moment. */
+    endsAt: TimestampLike;
+    /** Shown to shoppers, e.g. "Festive Sale". */
+    label?: string;
+    /** Set when applied in bulk from Admin → Festive Sale, to group/remove together. */
+    saleId?: string;
+}
+
+/** Site-wide countdown banner, stored at settings/saleBanner. */
+export interface SaleBannerSettings {
+    isActive: boolean;
+    message: string;
+    endsAt: TimestampLike | null;
+    linkUrl?: string;
+    linkText?: string;
 }
 
 export interface ProductColor {

@@ -225,6 +225,12 @@ service cloud.firestore {
       allow write: if isSuperAdmin();
     }
 
+    // Site-wide sale countdown banner (Admin → Festive Sale). Any admin role may edit it.
+    match /settings/saleBanner {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Analytics (Admin Read)
     match /analytics/{docId} {
       allow read, write: if isAdmin();

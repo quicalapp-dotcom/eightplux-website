@@ -6,6 +6,7 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import CartDrawer from './CartDrawer';
 import CartNotification from './CartNotification';
+import SaleBanner from './SaleBanner';
 
 interface AppLayoutWrapperProps {
   children: ReactNode;
@@ -23,6 +24,7 @@ export default function AppLayoutWrapper({ children }: AppLayoutWrapperProps) {
       <CartNotification />
       <main>{children}</main>
       {!hideLayout && <Footer />}
+      {!hideLayout && <SaleBanner />}
     </>
   );
 }
